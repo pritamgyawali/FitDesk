@@ -29,7 +29,8 @@ A multi-tenant gym management platform built as a bootcamp project and intended 
 
 ## Architecture
 
-```mermaid
+Mermaid code-
+
 flowchart LR
   U[Gym Users] -->|gf_token cookie| FE[React/Vite SPA]
   A[Admins] -->|gf_admin + X-Gym-Id| FE
@@ -37,7 +38,7 @@ flowchart LR
   FE --> API
   API -->|tenant-aware pool, SET LOCAL ROLE gym_app, RLS| DB[(PostgreSQL)]
   API -->|ownerQuery/platform ops| DB
-```
+
 
 ## Getting started
 
