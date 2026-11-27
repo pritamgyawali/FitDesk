@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suraj Gaud - Software Engineer</title>
+  <meta name="description" content="Portfolio | Suraj Gaud - Software Engineer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fdfff4;
+      --text: #1a1a1a;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --card-bg: rgba(249, 250, 251, 0.2);
+      --accent: #33F995;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-mono);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100dvh;
+    }
+
+    .container {
+      max-width: 768px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5rem;
+      min-height: 100dvh;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 4rem; }
+    }
+
+    /* ASCII Background */
+    .ascii-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1;
+      color: gray;
+      opacity: 0.05;
+      overflow: hidden;
+      white-space: pre;
+      z-index: 0;
+    }
+
+    /* Hero Section */
+    .hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+
+    .hero-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+
+    .hero-meta { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem; }
+    .hero-meta a { color: inherit; text-decoration: underline; text-decoration-style: wavy; text-underline-offset: 2px; }
+    .hero-meta a:hover { color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .tagline { font-size: 1.125rem; line-height: 1.5; }
+    .tagline .fast-word {
+      font-style: italic;
+      cursor: pointer;
+      position: relative;
+      display: inline-block;
+    }
+    .tagline .fast-word:hover .fast-text { display: none; }
+    .tagline .fast-word .racing-car {
+      display: none;
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .tagline .fast-word:hover .racing-car { display: block; }
+
+    /* Section headings */
+    .section-title { font-weight: 700; font-size: 1.125rem; margin-bottom: 0.75rem; }
+
+    /* Text styles */
+    p, li { font-size: 0.9375rem; line-height: 1.7; color: var(--text); }
+    a { color: var(--text); text-decoration: underline; text-decoration-style: wavy; text-underline-offset: 2px; transition: color 0.2s; }
+    a:hover { color: var(--text-muted); }
+
+    .wavy-link {
+      text-decoration-style: wavy;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
+    }
+
+    /* Today section */
+    .today-section p { margin-bottom: 0.5rem; }
+
+    .inline-logo {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    .interests { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem; }
+    .interests a { color: var(--text-muted); }
+
+    /* Hover popover */
+    .hover-popover {
+      position: relative;
+      display: inline;
+      cursor: default;
+    }
+    .hover-popover .popover-content {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: 100%;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-top: 4px;
+    }
+    .hover-popover:hover .popover-content { display: block; }
+    .popover-content a { text-decoration-style: solid; font-size: 0.8125rem; }
+    .popover-content ul { list-style: none; padding: 0; }
+    .popover-content li { font-size: 0.8125rem; padding: 0.15rem 0; }
+
+    /* Work History */
+    .work-list { list-style: none; padding: 0; }
+    .work-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      font-size: 0.9375rem;
+    }
+    .work-item .company-logo {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .work-item a { text-decoration-style: solid; }
+    .work-role { color: var(--text-muted); font-size: 0.875rem; }
+
+    /* Accordion */
+    .accordion { border-top: 1px solid var(--border); }
+    .accordion-item { border-bottom: 1px solid var(--border); }
+    .accordion-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      padding: 0.75rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--text);
+      text-align: left;
+    }
+    .accordion-trigger:hover { color: var(--text-muted); }
+    .accordion-trigger .chevron {
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .accordion-trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .accordion-tags {
+      display: flex;
+      gap: 0.375rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+    .tag {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.125rem 0.375rem;
+      font-size: 0.625rem;
+      color: var(--text-muted);
+    }
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .accordion-content-inner { padding: 0 0 0.75rem 0; font-size: 0.875rem; color: var(--text-muted); }
+    .accordion-trigger[aria-expanded="true"] + .accordion-content { max-height: 500px; }
+
+    /* Mini apps */
+    .mini-apps-card {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .mini-apps-card:hover {
+      transform: scale(1.01);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      color: var(--text);
+    }
+    .mini-apps-icon { width: 50px; height: 50px; border-radius: 8px; background: #e0ffe8; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .mini-apps-text { font-size: 0.875rem; }
+    .mini-apps-label { font-weight: 600; display: flex; align-items: center; gap: 0.375rem; }
+    .new-badge {
+      background: black;
+      color: var(--bg);
+      border-radius: 9999px;
+      padding: 0.125rem 0.5rem;
+      font-size: 0.5625rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .mini-apps-desc { color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.25rem; }
+
+    /* Blog cards */
+    .blog-link { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-weight: 600; font-size: 1.125rem; text-decoration-style: solid; }
+    .blog-cards { display: flex; flex-direction: column; gap: 0.75rem; }
+    .blog-card {
+      display: block;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .blog-card:hover {
+      transform: scale(1.01);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      color: var(--text);
+    }
+    .blog-card-title { font-weight: 600; font-size: 0.9375rem; margin-bottom: 0.25rem; }
+    .blog-card-meta { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.375rem; }
+    .blog-card-desc { font-size: 0.8125rem; color: var(--text-muted); }
+
+    /* Freelance */
+    .freelance-links { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9375rem; }
+
+    /* Links / Social */
+    .social-links { display: flex; flex-direction: column; gap: 0.375rem; }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      text-decoration-style: solid;
+    }
+    .social-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* AI Assistant */
+    .ai-assistant {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90vw, 450px);
+      z-index: 10;
+    }
+    .ai-input-wrapper {
+      position: relative;
+      border-radius: 12px;
+      padding: 2px;
+      background: linear-gradient(135deg, #ff6b9d, #c44dff, #6e8efb, #43e97b, #f7d794, #ff6b9d);
+      background-size: 300% 300%;
+      animation: gradientShift 6s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .ai-input-inner {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .ai-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      padding: 0.75rem 0.75rem 0;
+    }
+    .ai-prompt-btn {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      padding: 0.375rem 0.625rem;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      background: white;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ai-prompt-btn:hover { border-color: var(--text); color: var(--text); }
+    .ai-input-row {
+      display: flex;
+      align-items: flex-end;
+      padding: 0.5rem 0.75rem 0.75rem;
+      gap: 0.5rem;
+    }
+    .ai-textarea {
+      flex: 1;
+      border: none;
+      background: none;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      resize: none;
+      outline: none;
+      min-height: 24px;
+      max-height: 120px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .ai-textarea::placeholder { color: var(--text-muted); }
+    .ai-shortcut {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      padding: 0.25rem 0.375rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .ai-send-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: var(--text);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.2s;
+    }
+    .ai-send-btn:disabled { opacity: 0.3; cursor: default; }
+    .ai-send-btn svg { width: 14px; height: 14px; }
+
+    /* Fade-in animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeIn 0.6s ease forwards;
+    }
+    .fade-in:nth-child(2) { animation-delay: 0.1s; }
+    .fade-in:nth-child(3) { animation-delay: 0.2s; }
+    .fade-in:nth-child(4) { animation-delay: 0.3s; }
+    .fade-in:nth-child(5) { animation-delay: 0.4s; }
+    .fade-in:nth-child(6) { animation-delay: 0.5s; }
+    .fade-in:nth-child(7) { animation-delay: 0.6s; }
+    .fade-in:nth-child(8) { animation-delay: 0.7s; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Frosted bottom */
+    .frosted-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: linear-gradient(to top, rgba(253,255,244,0.9), transparent);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Footer spacer for AI widget */
+    .footer-spacer { height: 120px; }
+  </style>
+</head>
+<body>
+
+  <!-- ASCII Background -->
+  <div class="ascii-bg" aria-hidden="true">
+████████████████████████████████████████████████████████████████████████████████
+█                                                                              █
+█    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  █
+█                                                                              █
+█    ░  SURAJ GAUD PORTFOLIO                                        ░  █
+█    ░  Software Engineer                                           ░  █
+█    ░  Systems · Product · AI Research                             ░  █
+█                                                                              █
+█    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  █
+█                                                                              █
+████████████████████████████████████████████████████████████████████████████████
+  </div>
+
+  <div class="container">
+
+    <!-- Hero Section -->
+    <section class="hero fade-in">
+      <div class="hero-name">suraj gaud</div>
+      <div class="hero-meta">
+        listening to <a href="https://pplx.fm" target="_blank" class="wavy-link">pplx.fm</a> ·
+        <a href="http://chatgpt.com/?q=tell%20me%20top%205%20facts%20about%20Gwalior" target="_blank" class="wavy-link">(ग्वालियर, इंडिया)</a>
+      </div>
+      <div class="badge">SYSTEMS, PRODUCT, AI RESEARCH</div>
+      <div class="tagline">
+        ships really <span class="fast-word" tabindex="0">fast.<img src="https://www.surajgaud.com/racing-car.webp" alt="racing car" class="racing-car"></span>
+      </div>
+    </section>
+
+    <!-- Today Section -->
+    <section class="fade-in">
+      <div class="section-title">today</div>
+      <p>
+        I'm a software engineer and Head of Engineering at
+        <a href="https://extraordinary.com/" target="_blank" class="wavy-link">
+          extraordinary
+        </a>,
+        a core element to early startups.
+      </p>
+      <div class="interests">
+        <span class="hover-popover">
+          <span class="wavy-link" style="text-decoration-style: wavy; text-underline-offset: 2px;">travelling</span>
+          <span class="popover-content">
+            <ul>
+              <li>🇻🇳 Vietnam</li>
+              <li>🇹🇭 Thailand</li>
+              <li>🇮🇩 Indonesia</li>
+              <li>🇺🇸 United States</li>
+              <li>🇯🇵 Japan</li>
+              <li>🇨🇳 China</li>
+              <li>🇬🇧 United Kingdom</li>
+              <li>🇫🇷 France</li>
+            </ul>
+          </span>
+        </span>,
+        robotics, fast cars and learning
+        <a href="https://www.duolingo.com/profile/SurajGaud13" target="_blank" class="wavy-link">日本語</a>.
+        <span class="hover-popover">
+          <span class="wavy-link">mentor</span>
+          <span class="popover-content">
+            <ul>
+              <li><a href="https://www.lpu.in/" target="_blank">LPU</a></li>
+              <li><a href="https://rungta.ac.in/" target="_blank">Rungta</a></li>
+              <li><a href="https://www.itmuniversity.ac.in/" target="_blank">ITM</a></li>
+            </ul>
+          </span>
+        </span>,
+        <span class="hover-popover">
+          <span class="wavy-link">judge</span>
+          <span class="popover-content">
+            <ul>
+              <li><a href="https://hackmit.org/" target="_blank">HackMit</a></li>
+              <li><a href="https://mumbaihacks.com/" target="_blank">MumbaiHacks</a></li>
+              <li><a href="https://www.indiacodex.com/" target="_blank">CardanoCodex</a></li>
+            </ul>
+          </span>
+        </span>
+        and also run a small team of highly skilled, creative, and experienced <strong>designers</strong>.
+      </div>
+    </section>
+
+    <!-- Past Section -->
+    <section class="fade-in">
+      <div class="section-title">past</div>
+      <ul class="work-list">
+        <li class="work-item">
+          <div class="company-logo" style="background: #e8f5e9;"></div>
+          <div>
+            <a href="https://induced.ai" target="_blank" class="wavy-link">induced.ai</a>
+            <span class="work-role"> · founding engineer</span>
+          </div>
+        </li>
+        <li class="work-item">
+          <div class="company-logo" style="background: #e3f2fd;"></div>
+          <div>
+            <a href="https://nucast.io" target="_blank" class="wavy-link">nucast</a>
+            <span class="work-role"> · web3 developer</span>
+          </div>
+        </li>
+        <li class="work-item">
+          <div class="company-logo" style="background: #fff3e0;"></div>
+          <div>
+            <a href="https://coding75.com" target="_blank" class="wavy-link">coding75</a>
+            <span class="work-role"> · co-founder / tech-lead</span>
+          </div>
+        </li>
+        <li class="work-item">
+          <div class="company-logo" style="background: #fce4ec;"></div>
+          <div>
+            <a href="https://codingspoon.com" target="_blank" class="wavy-link">codingspoon</a>
+            <span class="work-role"> · dsa mentor / developer</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Personal Projects -->
+    <section class="fade-in">
+      <div class="section-title">personal projects</div>
+      <div class="accordion">
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>fanout</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">An Ed-Tech platform leveraging AI/ML with system design principles.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>cursor learn</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">An IDE-powered learning tool using AI agents on desktop.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>term-v0</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">A CLI-based coding agent and AI toolkit.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>inducedrip</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">3D, AI, and Web3 integrated experience.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>ui library</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">A custom UI component library.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>hritu.art</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">A PWA-powered art portfolio with modern UI.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>algosearch</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">A machine learning powered search engine.</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>coding75</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="accordion-content"><div class="accordion-content-inner">A web-based Ed-Tech platform for coding education.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mini Apps -->
+    <section class="fade-in">
+      <a href="https://surajgaud.com/xd-store" target="_blank" class="mini-apps-card">
+        <div class="mini-apps-icon">🎮</div>
+        <div class="mini-apps-text">
+          <div class="mini-apps-label">
+            mini apps
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h7v7M10 2.5L2.5 10"/></svg>
+            <span class="new-badge">NEW</span>
+          </div>
+          <div class="mini-apps-desc">collection of small apps, sharing them here in case they're useful to you too.</div>
+        </div>
+      </a>
+    </section>
+
+    <!-- Recent Blogs -->
+    <section class="fade-in">
+      <a href="https://surajgaud.com/blog" target="_blank" class="blog-link">
+        recent blogs
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h8v8M11.5 2.5L2.5 11.5"/></svg>
+      </a>
+      <div class="blog-cards">
+        <a href="https://surajgaud.com/blog/the-idea-behind-cursor-learn" target="_blank" class="blog-card">
+          <div class="blog-card-title">The Idea Behind Cursor Learn</div>
+          <div class="blog-card-meta">232d ago</div>
+          <div class="blog-card-desc">Why I built a tool to help you actually learn from your vibe coding sessions</div>
+        </a>
+        <a href="https://surajgaud.com/blog/20-agentic-design-patterns-before-2026" target="_blank" class="blog-card">
+          <div class="blog-card-title">20 Agentic Design Patterns Before 2026</div>
+          <div class="blog-card-meta">249d ago</div>
+          <div class="blog-card-desc">A comprehensive guide to AI agent architectures I've learned building agents</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Freelance -->
+    <section class="fade-in">
+      <div class="section-title">freelance</div>
+      <div class="freelance-links">
+        <a href="https://www.snek.com/raffle" target="_blank" class="wavy-link">snek.com - raffle</a>
+        <a href="https://generalagents.com/" target="_blank" class="wavy-link">general agents - ronika</a>
+      </div>
+    </section>
+
+    <!-- Links -->
+    <section class="fade-in">
+      <div class="section-title">links</div>
+      <div class="social-links">
+        <a href="https://github.com/suraj-xd" target="_blank" class="social-link wavy-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          github
+        </a>
+        <a href="https://twitter.com/notsurajgaud" target="_blank" class="social-link wavy-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z"/></svg>
+          x/twitter
+        </a>
+        <a href="https://www.linkedin.com/in/gaudsuraj/" target="_blank" class="social-link wavy-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854V1.146zm4.943 12.248V6.169H2.542v7.225h2.401zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248-.822 0-1.359.54-1.359 1.248 0 .694.521 1.248 1.327 1.248h.016zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016a5.54 5.54 0 0 1 .016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225h2.4z"/></svg>
+          linkedin
+        </a>
+        <a href="mailto:surajgaudx@gmail.com" class="social-link wavy-link">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg>
+          email
+        </a>
+      </div>
+    </section>
+
+    <div class="footer-spacer"></div>
+  </div>
+
+  <!-- AI Assistant -->
+  <div class="ai-assistant">
+    <div class="ai-input-wrapper">
+      <div class="ai-input-inner">
+        <div class="ai-prompts">
+          <button class="ai-prompt-btn" onclick="setPrompt(this)">Can you help with my project?</button>
+          <button class="ai-prompt-btn" onclick="setPrompt(this)">What programming languages do you know?</button>
+          <button class="ai-prompt-btn" onclick="setPrompt(this)">Tell me about your experience</button>
+          <button class="ai-prompt-btn" onclick="setPrompt(this)">Show me your portfolio</button>
+        </div>
+        <div class="ai-input-row">
+          <textarea class="ai-textarea" placeholder="Message AI Assistant..." rows="1" aria-label="Message AI Assistant" oninput="autoResize(this); toggleSendBtn()"></textarea>
+          <span class="ai-shortcut">⌘K</span>
+          <button class="ai-send-btn" disabled aria-label="Send prompt to AI Assistant">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 14L14 2M14 2H6M14 2v8"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frosted-bottom"></div>
+
+  <script>
+    function toggleAccordion(btn) {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+    }
+
+    function setPrompt(btn) {
+      const textarea = document.querySelector('.ai-textarea');
+      textarea.value = btn.textContent;
+      textarea.focus();
+      autoResize(textarea);
+      toggleSendBtn();
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    function toggleSendBtn() {
+      const textarea = document.querySelector('.ai-textarea');
+      const btn = document.querySelector('.ai-send-btn');
+      btn.disabled = textarea.value.trim().length === 0;
+    }
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        document.querySelector('.ai-textarea').focus();
+      }
+    });
+  </script>
+
+</body>
+</html>

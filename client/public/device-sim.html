@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Access Device Simulator</title>
+<style>
+:root{--bg:#07090d;--panel:#0d1117;--line:#1f2a37;--txt:#cfe8ff;--dim:#6b7f94;--cy:#00e5ff;--ok:#22ff88;--warn:#ffc400;--bad:#ff3860;--info:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--txt);font:14px/1.5 Consolas,"SF Mono",Menlo,monospace}
+h1{margin:0 0 16px;font-size:15px;font-weight:600;letter-spacing:.2em;color:var(--cy)}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px;max-width:1100px;margin:0 auto}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+label{display:block;margin:12px 0 4px;font-size:11px;letter-spacing:.15em;color:var(--dim);text-transform:uppercase}
+input,select{width:100%;padding:8px 10px;background:#05070a;border:1px solid var(--line);border-radius:4px;color:var(--txt);font:inherit}
+input:focus,select:focus{outline:1px solid var(--cy)}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px}
+button{padding:8px 12px;background:transparent;border:1px solid var(--cy);border-radius:4px;color:var(--cy);font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{background:rgba(0,229,255,.12)}
+.screen{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:16/9;padding:20px;text-align:center;background:#02040a;border:3px solid #1a2433;border-radius:10px;transition:box-shadow .2s,color .2s;color:var(--info)}
+.screen .gym{position:absolute;top:10px;left:14px;font-size:11px;color:var(--dim);letter-spacing:.1em}
+.screen .led{position:absolute;top:12px;right:14px;width:12px;height:12px;border-radius:50%;background:#223}
+.l1{font-size:15px;letter-spacing:.3em}
+.l2{margin:8px 0;font-size:clamp(22px,4.5vw,38px);font-weight:700;word-break:break-word}
+.l3{font-size:14px;color:var(--dim)}
+.screen.idle{color:var(--dim)}
+.screen.ok{color:var(--ok);box-shadow:0 0 28px rgba(34,255,136,.3)}.screen.ok .led{background:var(--ok)}
+.screen.warn{color:var(--warn);box-shadow:0 0 28px rgba(255,196,0,.3)}.screen.warn .led{background:var(--warn)}
+.screen.bad{color:var(--bad);box-shadow:0 0 28px rgba(255,56,96,.35)}.screen.bad .led{background:var(--bad)}
+.screen.info{color:var(--info);box-shadow:0 0 28px rgba(90,169,255,.3)}.screen.info .led{background:var(--info)}
+pre{margin:8px 0 0;padding:10px;background:#05070a;border:1px solid var(--line);border-radius:4px;color:var(--dim);font-size:12px;overflow:auto;max-height:190px}
+#log{max-height:200px;overflow:auto;font-size:12px}
+#log div{padding:3px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td.pick{color:var(--cy);cursor:pointer;text-decoration:underline dotted}
+details summary{cursor:pointer;color:var(--cy);font-size:12px;letter-spacing:.1em}
+.hint{margin:6px 0 0;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<h1>GYM ACCESS DEVICE // SIMULATOR</h1>
+<div class="grid">
+
+  <div>
+    <div class="panel">
+      <h2>Device config</h2>
+      <label for="mode">Server</label>
+      <select id="mode">
+        <option value="mock">Mock (built-in test data)</option>
+        <option value="live">Live (your backend)</option>
+      </select>
+      <div id="mockCfg">
+        <label for="gymId">Gym ID (hardcoded in real hardware)</label>
+        <input id="gymId" value="1" inputmode="numeric">
+        <p class="hint">Change this to test other gyms. Gym 3 is suspended, 99 is not registered.</p>
+      </div>
+      <div id="liveCfg" hidden>
+        <label for="baseUrl">Server URL (blank = same origin)</label>
+        <input id="baseUrl" placeholder="http://localhost:4000">
+        <label for="secret">Device secret</label>
+        <input id="secret" type="password" placeholder="paste the secret from create-device">
+        <p class="hint">The server decides the gym from this secret. Paste a different gym's secret to test another gym.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Inputs</h2>
+      <label for="rfid">RFID card UID</label>
+      <div class="row"><input id="rfid" placeholder="e.g. 1001"><button id="rfidBtn">SCAN</button></div>
+      <label for="fp">Fingerprint slot ID</label>
+      <div class="row"><input id="fp" placeholder="e.g. 1"><button id="fpBtn">SCAN</button></div>
+      <p class="hint">Press Enter in a box to scan. Scanning the same member again within 5 s is ignored; after that it toggles check-out.</p>
+    </div>
+    <div class="panel">
+      <details>
+        <summary>TEST DATA (click an RFID or FP value to scan it)</summary>
+        <table id="data"></table>
+      </details>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Device screen</h2>
+      <div class="screen idle" id="screen">
+        <span class="gym" id="gymLabel"></span><span class="led"></span>
+        <div class="l1" id="l1"></div><div class="l2" id="l2"></div><div class="l3" id="l3"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Scan log</h2>
+      <div id="log"></div>
+      <pre id="last">// last request / response appears here</pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------- Mock server (stands in for POST /api/device/scan) ----------
+const DEBOUNCE_MS = 5000;   // production: 30-60 s
+const RESET_MS = 4000;      // screen returns to idle
+
+const GYMS = {
+  1: { name: 'Iron Pulse Gym',  active: true  },
+  2: { name: 'Lakeside Fitness', active: true  },
+  3: { name: 'Closed Gym',       active: false }
+};
+// [gym, name, rfid, fingerprint slot, state, days left on membership]
+const members = [
+  [1,'Aarav Sharma','1001',1,'active',45],
+  [1,'Sita Gurung','1002',2,'active',3],
+  [1,'Bikash Thapa','1003',3,'active',-5],
+  [1,'Maya Rai','1004',4,'paused',20],
+  [1,'Rohan KC','1005',5,'cancelled',0],
+  [1,'Deepa Magar','1006',6,'inactive',30],
+  [2,'Sita Lama','1001',1,'active',20],     // same card UID as Aarav, different gym
+  [2,'Kiran Poudel','2002',2,'active',90]
+].map(([gym,name,rfid,fp,state,days]) => ({gym,name,rfid,fp,state,days}));
+
+const seen = new Map(), lastScan = new Map(), inside = new Set();
+
+function serverScan(req) {
+  if (seen.has(req.event_id)) return seen.get(req.event_id);   // idempotent on event_id
+  const res = handle(req);
+  seen.set(req.event_id, res);
+  return res;
+}
+
+function deny(code, message, detail) { return { granted: false, code, message, detail: detail || '' }; }
+
+function handle(req) {
+  const g = GYMS[req.gym_id];
+  if (!g) return deny('DEVICE_NOT_REGISTERED', 'DEVICE NOT REGISTERED', 'Gym id ' + req.gym_id);
+  if (!g.active) return deny('GYM_SUSPENDED', 'DEVICE DISABLED', 'Contact support');
+
+  const key = req.credential_type === 'rfid' ? 'rfid' : 'fp';
+  const m = members.find(x => x.gym === req.gym_id && String(x[key]) === req.credential);
+  if (!m) return deny('UNKNOWN_CREDENTIAL',
+    key === 'rfid' ? 'UNKNOWN CARD' : 'FINGERPRINT NOT RECOGNISED', 'Please see the front desk');
+
+  if (m.state === 'inactive')  return deny('MEMBER_INACTIVE', m.name, 'Account inactive');
+  if (m.state === 'cancelled') return deny('MEMBERSHIP_CANCELLED', m.name, 'Membership cancelled');
+  if (m.state === 'paused')    return deny('MEMBERSHIP_PAUSED', m.name, 'Membership paused');
+  if (m.days < 0)              return deny('MEMBERSHIP_EXPIRED', m.name, 'Expired ' + (-m.days) + ' days ago');
+
+  const now = Date.now();
+  if (now - (lastScan.get(m) || 0) < DEBOUNCE_MS)
+    return { granted: false, code: 'DUPLICATE', name: m.name, message: 'ALREADY SCANNED', detail: 'Please wait' };
+  lastScan.set(m, now);
+
+  const wasInside = inside.has(m);
+  wasInside ? inside.delete(m) : inside.add(m);
+  return { granted: true, code: wasInside ? 'CHECK_OUT' : 'CHECK_IN', name: m.name, days_left: m.days };
+}
+
+// ---------- Device side ----------
+const $ = id => document.getElementById(id);
+let resetTimer, ac;
+
+function beep(freqs) {
+  try {
+    ac = ac || new AudioContext();
+    freqs.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.15;
+      o.frequency.value = f; g.gain.value = 0.05;
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.1);
+    });
+  } catch (e) {}
+}
+
+function show(tone, l1, l2, l3) {
+  $('screen').className = 'screen ' + tone;
+  $('l1').textContent = l1; $('l2').textContent = l2; $('l3').textContent = l3;
+}
+
+function idle() { show('idle', 'READY', 'SCAN CARD OR FINGER', ''); }
+
+function render(res) {
+  clearTimeout(resetTimer);
+  if (res.code === 'CHECK_IN') {
+    const soon = res.days_left <= 7;
+    show(soon ? 'warn' : 'ok', 'WELCOME', res.name,
+         res.days_left + ' days left' + (soon ? ' - renew soon' : ''));
+    beep([880, 1320]);
+  } else if (res.code === 'CHECK_OUT') {
+    show('info', 'GOODBYE', res.name, 'See you soon');
+    beep([660]);
+  } else if (res.code === 'DUPLICATE') {
+    show('info', res.message, res.name, res.detail);
+  } else {
+    show('bad', 'ACCESS DENIED', res.message, res.detail);
+    beep([220, 220]);
+  }
+  resetTimer = setTimeout(idle, RESET_MS);
+}
+
+// Live mode: the real device sends only the credential. The gym comes from the secret.
+async function liveScan(req) {
+  const base = $('baseUrl').value.trim().replace(/\/$/, '');
+  try {
+    const r = await fetch(base + '/api/device/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + $('secret').value.trim() },
+      body: JSON.stringify(req)
+    });
+    if (r.status === 401 || r.status === 403)
+      return deny('DEVICE_NOT_AUTHORIZED', 'DEVICE NOT AUTHORIZED', 'Check device secret');
+    const data = await r.json().catch(() => null);
+    return data || deny('SERVER_ERROR', 'SERVER ERROR', 'HTTP ' + r.status);
+  } catch (e) {
+    return deny('SERVER_UNREACHABLE', 'SERVER UNREACHABLE', 'Check URL and that the server is running');
+  }
+}
+
+async function scan(type, value) {
+  value = value.trim();
+  if (!value) return;
+  const live = $('mode').value === 'live';
+  const req = {
+    credential_type: type,
+    credential: value,
+    event_id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+    scanned_at: new Date().toISOString()
+  };
+  if (!live) req.gym_id = parseInt($('gymId').value, 10);
+  const res = live ? await liveScan(req) : serverScan(req);
+  render(res);
+
+  const row = document.createElement('div');
+  row.textContent = new Date().toLocaleTimeString() + '  ' + (live ? 'live' : 'gym=' + req.gym_id) + '  ' + type + ':' + value +
+                    '  ->  ' + res.code + (res.name ? ' (' + res.name + ')' : '');
+  $('log').prepend(row);
+  $('last').textContent = JSON.stringify({ request: req, response: res }, null, 2);
+}
+
+// ---------- Wiring ----------
+function bind(inputId, btnId, type) {
+  const go = () => { scan(type, $(inputId).value); $(inputId).value = ''; $(inputId).focus(); };
+  $(btnId).onclick = go;
+  $(inputId).onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+bind('rfid', 'rfidBtn', 'rfid');
+bind('fp', 'fpBtn', 'fingerprint');
+
+function updateLabel() {
+  const live = $('mode').value === 'live';
+  $('mockCfg').hidden = live;
+  $('liveCfg').hidden = !live;
+  $('gymLabel').textContent = live ? 'LIVE DEVICE' : 'GYM ID ' + ($('gymId').value || '?');
+}
+$('gymId').oninput = updateLabel;
+$('mode').onchange = updateLabel;
+
+const status = { active: 'active', paused: 'paused', cancelled: 'cancelled', inactive: 'inactive' };
+const table = $('data');
+table.innerHTML = '<tr><th>Gym</th><th>Name</th><th>RFID</th><th>FP</th><th>Status</th></tr>';
+members.forEach(m => {
+  const tr = document.createElement('tr');
+  const state = m.state === 'active' ? (m.days < 0 ? 'expired' : m.days + 'd left') : status[m.state];
+  tr.innerHTML = '<td>' + m.gym + '</td><td>' + m.name + '</td>' +
+    '<td class="pick" data-t="rfid">' + m.rfid + '</td>' +
+    '<td class="pick" data-t="fingerprint">' + m.fp + '</td><td>' + state + '</td>';
+  table.appendChild(tr);
+});
+table.onclick = e => {
+  const t = e.target.dataset && e.target.dataset.t;
+  if (t) scan(t, e.target.textContent);
+};
+
+updateLabel();
+idle();
+</script>
+</body>
+</html>
