@@ -1,0 +1,36 @@
+{
+  "name": "gym-saas-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "migrate": "node src/db/run-migrations.js",
+    "seed": "node src/db/seed.js",
+    "create-gym": "node src/db/create-gym.js",
+    "create-device": "node src/db/create-device.js",
+    "create-admin": "node src/db/create-admin.js",
+    "list-admins": "node src/db/list-admins.js",
+    "deactivate-admin": "node src/db/deactivate-admin.js",
+    "reset-admin-password": "node src/db/reset-admin-password.js",
+    "test": "node --test",
+    "test:integration": "node --test --test-concurrency=1 test/*.integration.test.js",
+    "usage-snapshot": "node src/db/usage-snapshot.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3",
+    "pino": "^9.7.0",
+    "pino-http": "^10.4.0",
+    "zod": "^4.1.1"
+  }
+}
